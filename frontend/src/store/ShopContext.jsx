@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { api } from '../services/api';
 import sampleProducts from '../../../shared/data/products.json';
 import { removePurchasedQuantities } from '../utils/checkoutAttempt';
@@ -11,9 +11,13 @@ export function readList(key, kind) {
   try {
     const value = JSON.parse(localStorage.getItem(key));
     if (!Array.isArray(value)) return [];
-    return kind === 'cart'
-      ? value.filter(item => item && typeof item.id === 'string' && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 999).filter((item, index, list) => list.findIndex(p => p.id === item.id) === index)
-      : [...new Set(value.filter(item => typeof item === 'string'))];
+    if (kind !== 'cart') return [...new Set(value.filter(item => typeof item === 'string'))];
+    const ids = new Set();
+    return value.filter(item => {
+      if (!item || typeof item.id !== 'string' || !Number.isInteger(item.quantity) || item.quantity <= 0 || item.quantity > 999 || ids.has(item.id)) return false;
+      ids.add(item.id);
+      return true;
+    });
   } catch { return []; }
 }
 
@@ -69,13 +73,14 @@ export function ShopProvider({ children }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([api('/products', { signal: controller.signal }), api('/auth/me', { signal: controller.signal })])
+    // Catalog and session load in parallel but fail independently: a session error (e.g. 429)
+    // must not replace real prices with the offline sample catalog.
+    Promise.allSettled([api('/products', { signal: controller.signal }), api('/auth/me', { signal: controller.signal })])
       .then(([catalog, session]) => {
-        if (!Array.isArray(catalog)) throw new Error('Catálogo inválido');
-        setProducts(catalog); setUser(session.user); setOffline(false);
-      })
-      .catch(error => {
-        if (error.name !== 'AbortError') { setProducts(sampleProducts); setOffline(true); }
+        if (controller.signal.aborted) return;
+        if (catalog.status === 'fulfilled' && Array.isArray(catalog.value)) { setProducts(catalog.value); setOffline(false); }
+        else { setProducts(sampleProducts); setOffline(true); }
+        if (session.status === 'fulfilled') setUser(session.value?.user ?? null);
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();

@@ -1,4 +1,3 @@
-import React from 'react';
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import App from '../src/App';
@@ -6,7 +5,7 @@ import products from '../../shared/data/products.json';
 import { readList } from '../src/store/ShopContext';
 
 function mockApi(user = null) {
-  const fetch = vi.fn(async (url, options) => {
+  const fetch = vi.fn(async (url) => {
     const data = url.endsWith('/products') ? products : url.endsWith('/auth/me') ? { user } : url.endsWith('/auth/login') ? { user: { id: 'test-user', username: 'Ernesto', email: 'test@example.com', tipo: 'comprador' } } : { ok: true };
     return { ok: true, status: 200, json: async () => data };
   });
@@ -85,6 +84,17 @@ test('si la API falla, muestra un catálogo de muestra y bloquea pedidos', async
   fireEvent.click(screen.getByRole('button', { name: 'Agregar Colores al carrito' }));
   fireEvent.click(screen.getByRole('button', { name: 'Ver carrito, 1 artículos' }));
   expect(await screen.findByRole('button', { name: 'Iniciar sesión para confirmar' })).toBeDisabled();
+});
+
+test('un fallo al consultar la sesión conserva el catálogo y los precios reales', async () => {
+  const catalog = products.map(p => p.id === 'colores' ? { ...p, price: 199 } : p);
+  vi.stubGlobal('fetch', vi.fn(async url => url.endsWith('/auth/me')
+    ? { ok: false, status: 429, json: async () => ({ message: 'Demasiadas solicitudes.' }) }
+    : { ok: true, status: 200, json: async () => catalog }));
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: 'Colores' })).toBeInTheDocument();
+  expect(screen.queryByText(/Vista de muestra/)).not.toBeInTheDocument();
+  expect(within(screen.getByRole('heading', { name: 'Colores' }).closest('article')).getByText(/199/)).toBeInTheDocument();
 });
 
 test('el checkout registra el pedido una sola vez y muestra un comprobante sin cargo en línea', async () => {

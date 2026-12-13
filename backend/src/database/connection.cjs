@@ -41,6 +41,8 @@ function openDatabase(filename = process.env.DB_PATH || join(__dirname, '..', '.
       name TEXT NOT NULL, quantity INTEGER NOT NULL, price_cents INTEGER NOT NULL,
       PRIMARY KEY(order_id, product_id)
     );
+    CREATE INDEX IF NOT EXISTS orders_created_at ON orders(created_at DESC);
+    CREATE INDEX IF NOT EXISTS orders_user_created_at ON orders(user_id, created_at DESC);
   `);
   // Upgrade existing installations without replacing their products or orders.
   db.exec('BEGIN IMMEDIATE');

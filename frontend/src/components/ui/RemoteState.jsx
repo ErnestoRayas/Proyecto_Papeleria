@@ -1,4 +1,3 @@
-import React from 'react';
 
 export default function RemoteState({ error, loading, retry }) {
   if (loading) return <div className="panel loading-state" role="status">Cargando información…</div>;

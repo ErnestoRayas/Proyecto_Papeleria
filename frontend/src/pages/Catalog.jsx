@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { useShop, money, normalize } from '../store/ShopContext';
 import Icon from '../components/ui/Icon';
 import Modal from '../components/ui/Modal';

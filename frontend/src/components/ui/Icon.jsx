@@ -1,4 +1,3 @@
-import React from 'react';
 
 const paths = {
   bag: <><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></>,

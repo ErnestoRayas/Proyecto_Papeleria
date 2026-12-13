@@ -34,7 +34,8 @@ function createApp(db, { production = process.env.NODE_ENV === 'production', ori
   app.use('/api', (req, res, next) => { req.body ||= {}; next(); });
   if (limits) {
     app.use('/api', rateLimit({ windowMs: 60000, limit: 180, standardHeaders: 'draft-8', legacyHeaders: false, message: { message: 'Demasiadas solicitudes. Espera un minuto.' } }));
-    app.use('/api/auth', rateLimit({ windowMs: 15 * 60000, limit: 40, standardHeaders: 'draft-8', legacyHeaders: false, message: { message: 'Demasiados intentos. Inténtalo en 15 minutos.' } }));
+    // Only credential operations share the strict budget; /auth/me and logout stay under the general limit.
+    app.use(['/api/auth/login', '/api/auth/register', '/api/auth/reset-password'], rateLimit({ windowMs: 15 * 60000, limit: 40, standardHeaders: 'draft-8', legacyHeaders: false, message: { message: 'Demasiados intentos. Inténtalo en 15 minutos.' } }));
   }
   app.use('/api', loadSession(sessions));
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
@@ -46,7 +47,10 @@ function createApp(db, { production = process.env.NODE_ENV === 'production', ori
 
   const build = join(__dirname, '..', '..', 'frontend', 'dist');
   if (existsSync(join(build, 'index.html'))) {
-    app.use(express.static(build));
+    // Hashed bundles never change; index.html must always be revalidated to pick up new hashes.
+    app.use(express.static(build, { setHeaders(res, path) {
+      res.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    } }));
     app.get('/{*path}', (req, res) => res.sendFile(join(build, 'index.html')));
   }
   app.use(errorHandler);

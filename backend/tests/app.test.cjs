@@ -201,3 +201,38 @@ test('producción utiliza cookies Secure y cabeceras de seguridad', async t => {
   assert.match(health.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(health.headers.get('x-content-type-options'), 'nosniff');
 });
+
+test('una clave de reintento reutilizada con otro contenido devuelve conflicto sin crear pedidos', async t => {
+  const { db, register, purchase } = await fixture(t);
+  const customer = await register();
+  assert.equal((await purchase(customer.cookie, [{ id: 'colores', quantity: 1, price: 95 }], 'reused-request-key-0001')).status, 201);
+  const changed = await purchase(customer.cookie, [{ id: 'colores', quantity: 2, price: 95 }], 'reused-request-key-0001');
+  assert.equal(changed.status, 409);
+  assert.equal(changed.data.code, 'IDEMPOTENCY_KEY_REUSED');
+  const extraLine = await purchase(customer.cookie, [{ id: 'colores', quantity: 1, price: 95 }, { id: 'cuadernos', quantity: 1, price: products(db, 'cuadernos') }], 'reused-request-key-0001');
+  assert.equal(extraLine.status, 409);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM orders').get().count, 1);
+  assert.equal(db.prepare("SELECT stock FROM products WHERE id = 'colores'").get().stock, 19);
+});
+
+test('el historial agrupa las líneas de varios pedidos en el orden correcto', async t => {
+  const { register, request, purchase, db } = await fixture(t);
+  const customer = await register();
+  await purchase(customer.cookie, [{ id: 'colores', quantity: 1, price: 95 }], 'history-request-key-0001');
+  await purchase(customer.cookie, [{ id: 'colores', quantity: 2, price: 95 }, { id: 'cuadernos', quantity: 1, price: products(db, 'cuadernos') }], 'history-request-key-0002');
+  const history = (await request('/orders', { cookie: customer.cookie })).data;
+  assert.equal(history.length, 2);
+  const byLines = Object.fromEntries(history.map(order => [order.items.length, order]));
+  assert.deepEqual(byLines[1].items.map(i => [i.id, i.quantity]), [['colores', 1]]);
+  assert.deepEqual(byLines[2].items.map(i => [i.id, i.quantity]).sort(), [['colores', 2], ['cuadernos', 1]]);
+});
+
+test('consultar la sesión no consume el límite de intentos de acceso', async t => {
+  const { request } = await fixture(t, { limits: true });
+  for (let i = 0; i < 45; i++) assert.equal((await request('/auth/me')).status, 200);
+  assert.equal((await request('/auth/login', { method: 'POST', body: { username: 'nadie', password: 'incorrecta-123' } })).status, 401);
+});
+
+function products(db, id) {
+  return db.prepare('SELECT price_cents FROM products WHERE id = ?').get(id).price_cents / 100;
+}

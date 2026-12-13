@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useShop } from '../../store/ShopContext';
 import { api } from '../../services/api';
 import Modal from '../ui/Modal';

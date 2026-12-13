@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useShop } from '../store/ShopContext';
 import Icon from '../components/ui/Icon';
 

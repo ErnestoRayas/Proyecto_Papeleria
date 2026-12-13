@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useShop, money } from '../store/ShopContext';
 import { api } from '../services/api';
 import { loadCheckoutAttempt, saveCheckoutAttempt, clearCheckoutAttempt } from '../utils/checkoutAttempt';

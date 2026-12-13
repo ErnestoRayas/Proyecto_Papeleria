@@ -25,7 +25,7 @@ La interfaz incorpora una segunda revisión centrada en legibilidad y facilidad 
 - Bienvenida compacta en móvil, avisos con acción «Ver carrito» y temporizador pausado durante su interacción.
 - Conservación del foco al buscar desde otra sección, cierre del menú con Escape y navegación de teclado contenida en los diálogos.
 
-Las decisiones y las recomendaciones consultadas están en [`design-system/papeleria-karen/MASTER.md`](design-system/papeleria-karen/MASTER.md).
+Las decisiones y las recomendaciones consultadas están en [`docs/DISENO.md`](docs/DISENO.md).
 
 ## Ejecutar localmente
 
@@ -130,6 +130,7 @@ SQLite es apropiado para una instancia de servidor con volumen persistente. Un d
 ## Verificaciones
 
 ```bash
+npm run lint
 npm test
 npm run test:api
 npm run build
@@ -161,6 +162,7 @@ frontend/
   tests/                     # Pruebas frontend y configuración
   index.html                 # Documento de entrada
   vite.config.mjs            # Desarrollo, compilación y Vitest
+  package.json               # Dependencias y comandos del frontend
   dist/                      # Compilación generada; excluida de Git
 backend/
   src/
@@ -175,15 +177,16 @@ backend/
   scripts/                   # CLI de administración y recuperación
   tests/                     # Integración de API y migración
   data/                      # SQLite; excluido de Git
+  package.json               # Dependencias y comandos de la API
 shared/data/                 # Catálogo inicial compartido, sin datos privados
-docs/                        # Arquitectura y revisiones técnicas
-design-system/               # Decisiones UI/UX
-legacy/                      # Prototipo académico original, fuera del bundle
-package.json                 # Comandos y dependencias del proyecto completo
+docs/                        # Arquitectura, diseño (DISENO.md) y revisiones técnicas
+package.json                 # Workspaces y comandos de todo el proyecto
+eslint.config.mjs            # Reglas de lint de frontend y backend
+.github/workflows/           # CI: lint, pruebas y compilación
 package-lock.json            # Instalaciones reproducibles
 ```
 
-Se mantiene una sola instalación de dependencias en la raíz: `npm ci` y todos los comandos anteriores se ejecutan allí. No es necesario instalar paquetes por separado en `frontend/` o `backend/`. El flujo del backend es **ruta → servicio → repositorio → SQLite**; frontend y backend solo comparten el catálogo inicial de `shared/data/`.
+El proyecto usa **npm workspaces**: `frontend/` y `backend/` declaran cada uno sus propias dependencias en su `package.json`, y hay un solo `package-lock.json` en la raíz. `npm ci` se ejecuta una vez en la raíz e instala ambos; todos los comandos anteriores también se ejecutan desde la raíz. La API carga `.env` desde la raíz; si `DB_PATH` es relativa, se resuelve desde `backend/`, así que se recomienda una ruta absoluta. El flujo del backend es **ruta → servicio → repositorio → SQLite**; frontend y backend solo comparten el catálogo inicial de `shared/data/`.
 
 ### Actualizar una instalación con la estructura anterior
 
@@ -191,7 +194,7 @@ La base de datos anteriormente ubicada en `server/data/` ahora reside en `backen
 
 ### Datos de la versión anterior
 
-El código académico se conserva en `legacy/`. Sus claves antiguas de `localStorage` no se utilizan ni se borran. Las cuentas, contraseñas, existencias y ventas antiguas no se importan automáticamente a SQLite: las cuentas se crean de nuevo y el catálogo se configura desde el inventario. Los carritos nuevos utilizan claves `pk:v1:*` y no almacenan contraseñas ni tokens de sesión.
+El prototipo académico original se retiró del repositorio; sigue disponible en el historial de Git. Sus claves antiguas de `localStorage` no se utilizan ni se borran. Las cuentas, contraseñas, existencias y ventas antiguas no se importan automáticamente a SQLite: las cuentas se crean de nuevo y el catálogo se configura desde el inventario. Los carritos nuevos utilizan claves `pk:v1:*` y no almacenan contraseñas ni tokens de sesión.
 
 ## Información institucional
 

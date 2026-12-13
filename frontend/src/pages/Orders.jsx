@@ -1,4 +1,3 @@
-import React from 'react';
 import { useShop, money } from '../store/ShopContext';
 import { useRemote } from '../hooks/useRemote';
 import RemoteState from '../components/ui/RemoteState';

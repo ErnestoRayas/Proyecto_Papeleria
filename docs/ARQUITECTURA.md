@@ -5,10 +5,9 @@
 - `frontend/`: React, estilos, imágenes públicas y pruebas de interfaz.
 - `backend/`: servidor Express, negocio, persistencia SQLite, CLI y pruebas de API.
 - `shared/`: únicamente datos públicos comunes, actualmente el catálogo de ejemplo.
-- `docs/` y `design-system/`: documentación técnica y visual.
-- `legacy/`: referencia académica, fuera de la ejecución y de las pruebas actuales.
+- `docs/`: documentación técnica y visual (`DISENO.md`).
 
-Existe un único `package.json` y lockfile en la raíz. Los comandos npm coordinan los dos lados y cargan `.env` desde la raíz. No se requieren instalaciones duplicadas ni workspaces para este tamaño de proyecto.
+El repositorio usa npm workspaces: `frontend/package.json` declara React, Vite y Vitest; `backend/package.json` declara Express y sus middlewares. Un solo `package-lock.json` en la raíz fija las versiones de ambos, y `npm ci` en la raíz instala todo. Los comandos de la raíz delegan en cada workspace (`npm run dev -w frontend`, `npm start -w backend`) y la API carga `.env` desde la raíz. ESLint (`eslint.config.mjs`) y el CI (`.github/workflows/checks.yml`) cubren los dos lados.
 
 ## Frontend
 

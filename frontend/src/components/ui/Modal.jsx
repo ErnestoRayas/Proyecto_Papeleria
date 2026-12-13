@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useId } from 'react';
+import { useEffect, useRef, useId } from 'react';
 import Icon from './Icon';
 
 export default function Modal({ title, onClose, children, className = '' }) {

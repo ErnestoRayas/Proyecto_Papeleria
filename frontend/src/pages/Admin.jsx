@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useShop, money, normalize } from '../store/ShopContext';
 import { api } from '../services/api';
 import { useRemote } from '../hooks/useRemote';

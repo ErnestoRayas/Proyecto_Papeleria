@@ -10,6 +10,8 @@ Se encontraron **9 hallazgos: 2 de prioridad alta, 5 media y 2 baja**. Los dos d
 
 **Actualización de implementación:** B01 y F01 ya están corregidos localmente. Se añadió una migración de versiones de producto y guardado condicional; el checkout conserva la clave y el payload pendiente por cuenta en la misma pestaña. La verificación actual comprende **17 pruebas frontend y 12 de API/migración aprobadas**. En Chrome se comprobó que dos respuestas perdidas, dos recargas y tres envíos de la misma compra producen un solo pedido, y que una edición anterior a una venta no restaura el stock. Los demás hallazgos conservan el estado pendiente.
 
+**Actualización (11 de diciembre de 2026):** corregidos **B02** (una clave reutilizada con otro contenido devuelve `409` con `code: IDEMPOTENCY_KEY_REUSED`), **B03** (el límite estricto aplica sólo a login, registro y recuperación), **F02** (`Promise.allSettled`: un fallo de sesión ya no sustituye el catálogo real) y **F03** parcial (caché `immutable` de un año en `/assets/` y `no-cache` en `index.html`; la compresión queda para el proxy/CDN). **B04** parcial: el historial carga las líneas en una sola consulta y se añadieron índices por fecha; la paginación y el endpoint de indicadores siguen pendientes, igual que **F04** y **F05**. Verificación: 29 pruebas frontend y 15 de API/migración aprobadas.
+
 La revisión abarca tres áreas:
 
 - Backend Node.js: middleware, errores, organización del servidor y acceso a datos.

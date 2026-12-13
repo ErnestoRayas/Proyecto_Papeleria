@@ -1,15 +1,29 @@
 const { randomUUID } = require('node:crypto');
-const { fail } = require('../utils/errors.cjs');
+const { ApiError, fail } = require('../utils/errors.cjs');
 const { text, validEmail } = require('../utils/validation.cjs');
 
 function createOrderService({ orders, products, transact }) {
-  const view = row => ({
+  const line = i => ({ id: i.id, name: i.name, quantity: i.quantity, price: i.price_cents / 100 });
+  const view = (row, items = orders.items(row.id)) => ({
     id: row.id, customerName: row.customer_name, customerEmail: row.customer_email,
-    total: row.total_cents / 100, createdAt: row.created_at,
-    items: orders.items(row.id).map(i => ({ id: i.id, name: i.name, quantity: i.quantity, price: i.price_cents / 100 }))
+    total: row.total_cents / 100, createdAt: row.created_at, items: items.map(line)
   });
+  // A reused requestKey must describe the same purchase; otherwise the client gets a clear conflict.
+  const samePurchase = (row, items, customer) => {
+    const stored = orders.items(row.id);
+    if (row.customer_name !== customer.customerName || row.customer_email !== customer.customerEmail || row.phone !== customer.phone || stored.length !== items.length) return false;
+    const byId = new Map(stored.map(i => [i.id, i]));
+    return items.every(item => {
+      const match = byId.get(item.id);
+      return match && match.quantity === item.quantity && match.price_cents / 100 === item.price;
+    });
+  };
   return {
-    list: user => orders.list(user).map(view),
+    list(user) {
+      const rows = orders.list(user), grouped = new Map(rows.map(row => [row.id, []]));
+      for (const item of orders.itemsFor(rows.map(row => row.id))) grouped.get(item.order_id).push(item);
+      return rows.map(row => view(row, grouped.get(row.id)));
+    },
     create(user, body) {
       const { items, requestKey } = body;
       const customerName = text(body.customerName), customerEmail = text(body.customerEmail, 254), phone = text(body.phone, 30);
@@ -23,7 +37,12 @@ function createOrderService({ orders, products, transact }) {
       }
       return transact(() => {
         const existing = orders.findByRequest(user.id, requestKey);
-        if (existing) return { order: view(existing), created: false };
+        if (existing) {
+          if (!samePurchase(existing, items, { customerName, customerEmail, phone })) {
+            throw new ApiError(409, 'Este identificador ya se usó para un pedido diferente. Revisa el carrito y confirma de nuevo.', { code: 'IDEMPOTENCY_KEY_REUSED' });
+          }
+          return { order: view(existing), created: false };
+        }
         const lines = items.map(item => {
           const product = products.find(item.id);
           fail(!product, 'Un producto ya no está disponible.', 409);
