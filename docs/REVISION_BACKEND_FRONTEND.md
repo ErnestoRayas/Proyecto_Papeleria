@@ -12,6 +12,8 @@ Se encontraron **9 hallazgos: 2 de prioridad alta, 5 media y 2 baja**. Los dos d
 
 **Actualización (11 de diciembre de 2026):** corregidos **B02** (una clave reutilizada con otro contenido devuelve `409` con `code: IDEMPOTENCY_KEY_REUSED`), **B03** (el límite estricto aplica sólo a login, registro y recuperación), **F02** (`Promise.allSettled`: un fallo de sesión ya no sustituye el catálogo real) y **F03** parcial (caché `immutable` de un año en `/assets/` y `no-cache` en `index.html`; la compresión queda para el proxy/CDN). **B04** parcial: el historial carga las líneas en una sola consulta y se añadieron índices por fecha; la paginación y el endpoint de indicadores siguen pendientes, igual que **F04** y **F05**. Verificación: 29 pruebas frontend y 15 de API/migración aprobadas.
 
+**Actualización (15 de diciembre de 2026):** quedan cerrados los nueve hallazgos. **B04**: `GET /api/orders` pagina (`page`, `pageSize` de 1 a 50) y `GET /api/orders/summary` agrega pedidos e importe en SQL; el panel ya no descarga el historial. **F03**: Express comprime las respuestas además de la caché de `/assets/`. **F04**: los avisos tienen su propio contexto (`store/NoticeContext.jsx`) y se usa un único `Intl.NumberFormat`. **F05**: al cambiar de cuenta la lista se lee una vez y se conserva en memoria. Además: validación de configuración al arrancar, `TRUST_PROXY`, cierre ordenado, limpieza horaria de sesiones, respaldo con `npm run db:backup`, Dockerfile y formato con Prettier. Verificación: 32 pruebas frontend y 20 de API/configuración/migración aprobadas. El punto 6 del orden de trabajo (contrato OpenAPI) sigue sin hacerse; el contrato está descrito en el README.
+
 La revisión abarca tres áreas:
 
 - Backend Node.js: middleware, errores, organización del servidor y acceso a datos.
@@ -180,4 +182,4 @@ Cuando la sesión inicial cambia la clave de visitante a cuenta, el estado `reco
 - Medición de compresión y caché sobre el build existente de la versión revisada.
 - Se documentan conteos y tamaños observados; no se ejecutó una prueba de carga sostenida ni una medición de Core Web Vitals del sitio público.
 
-Este documento conserva la revisión original sobre `94fec41`. B01 y F01 cuentan con las correcciones y verificaciones descritas en la actualización inicial; los otros siete hallazgos siguen pendientes de implementación.
+Este documento conserva la revisión original sobre `94fec41`. El estado vigente de cada hallazgo está en las actualizaciones del resumen: los nueve están corregidos.

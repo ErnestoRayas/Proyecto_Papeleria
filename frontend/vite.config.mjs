@@ -11,5 +11,10 @@ export default defineConfig({
   plugins: [react()],
   build: { outDir: 'dist' },
   server: { fs: { allow: [projectRoot] }, proxy: { '/api': 'http://localhost:3001' } },
-  test: { environment: 'jsdom', setupFiles: './tests/setupTests.js', include: ['tests/**/*.test.{js,jsx}'], globals: true }
+  test: {
+    environment: 'jsdom',
+    setupFiles: './tests/setupTests.js',
+    include: ['tests/**/*.test.{js,jsx}'],
+    globals: true
+  }
 });

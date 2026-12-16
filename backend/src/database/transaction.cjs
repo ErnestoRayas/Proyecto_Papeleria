@@ -5,6 +5,9 @@ function transaction(db, operation) {
     const result = operation();
     db.exec('COMMIT');
     return result;
-  } catch (error) { db.exec('ROLLBACK'); throw error; }
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
 }
 module.exports = { transaction };

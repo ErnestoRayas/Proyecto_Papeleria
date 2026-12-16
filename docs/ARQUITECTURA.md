@@ -11,11 +11,13 @@ El repositorio usa npm workspaces: `frontend/package.json` declara React, Vite y
 
 ## Frontend
 
-`src/App.jsx` compone la navegación. Las pantallas viven en `src/pages/`. Los componentes compartidos están bajo `src/components/`, agrupados en `ui`, `auth` y `products`.
+`src/App.jsx` compone los proveedores y elige la sección activa; `src/navigation.js` declara las secciones. Las pantallas viven en `src/pages/` (las de administración en `src/pages/admin/`, una por archivo). Los componentes compartidos están bajo `src/components/`, agrupados en `layout`, `ui`, `auth` y `products`.
 
-- `hooks/useRemote.js`: carga de datos usada por pedidos y administración.
+- `hooks/useRemote.js`: carga de datos con cancelación, usada por pedidos y administración.
 - `store/ShopContext.jsx`: sesión, catálogo, carrito y favoritos.
+- `store/NoticeContext.jsx`: avisos. Estado y acciones están en contextos separados: mostrar, pausar o cerrar un aviso sólo vuelve a renderizar `components/ui/Toast.jsx`, no el catálogo.
 - `services/api.js`: transporte HTTP y tratamiento de respuestas de error.
+- `utils/format.js`: formateador de moneda único y normalización de búsquedas.
 - `utils/checkoutAttempt.js`: persistencia del intento de compra por cuenta en la pestaña.
 - `styles/App.css`: estilos globales y responsive.
 
@@ -36,7 +38,7 @@ Petición HTTP
   → database/connection.cjs (SQLite)
 ```
 
-`src/app.cjs` es el punto de composición: recibe una conexión, crea repositorios y servicios e instala las rutas. Los servicios no reciben `req` ni `res`. Los repositorios no deciden estados HTTP. Esto permite probar la API con una conexión SQLite en memoria.
+`src/config.cjs` valida la configuración antes de abrir la base; `src/index.cjs` arranca el servidor, programa la limpieza de sesiones vencidas y realiza el cierre ordenado. `src/app.cjs` es el punto de composición: recibe una conexión, crea repositorios y servicios e instala las rutas. Los servicios no reciben `req` ni `res`. Los repositorios no deciden estados HTTP. Esto permite probar la API con una conexión SQLite en memoria.
 
 ### Responsabilidades
 
@@ -54,6 +56,7 @@ La consulta de usuarios es sencilla y no necesita una capa de servicio vacía. L
 - Una edición requiere la versión de producto que leyó el cliente; ventas y ediciones incrementan esa versión.
 - La creación del pedido, las líneas y el descuento de existencias forman una única transacción síncrona.
 - Un reintento de pedido con la misma clave y usuario devuelve el pedido registrado.
+- El historial se entrega paginado (`page`, `pageSize` ≤ 50) y los indicadores del panel se agregan en SQL (`/api/orders/summary`).
 - La derivación asíncrona de contraseñas ocurre antes de abrir transacciones SQLite.
 - Permisos, cookies, mensajes, códigos HTTP y rutas `/api/*` mantienen el contrato anterior.
 
@@ -66,6 +69,7 @@ La refactorización separa responsabilidades; los hallazgos pendientes de la rev
 | `src/App.jsx` | `frontend/src/App.jsx` |
 | `src/App.css` | `frontend/src/styles/App.css` |
 | `src/components/shop/` | `frontend/src/pages/` y `frontend/src/components/` |
+| `frontend/src/pages/Admin.jsx` | `frontend/src/pages/admin/` (`Dashboard`, `Inventory`, `ProductEditor`, `Users`) |
 | `src/store/`, `src/services/`, `src/utils/` | Mismas carpetas bajo `frontend/src/` |
 | `src/data/products.json` | `shared/data/products.json` |
 | `src/App.test.jsx`, `src/setupTests.js` | `frontend/tests/` |

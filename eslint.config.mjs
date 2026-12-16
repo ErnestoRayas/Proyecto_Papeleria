@@ -32,6 +32,11 @@ export default [
     languageOptions: { sourceType: 'module', globals: globals.node }
   },
   {
-    rules: { 'no-unused-vars': ['error', { ignoreRestSiblings: true, caughtErrors: 'none', argsIgnorePattern: '^_' }] }
+    rules: {
+      'no-unused-vars': [
+        'error',
+        { ignoreRestSiblings: true, caughtErrors: 'none', argsIgnorePattern: '^_' }
+      ]
+    }
   }
 ];

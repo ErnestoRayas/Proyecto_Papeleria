@@ -16,5 +16,10 @@ async function verifyPassword(password, stored) {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-const publicUser = row => ({ id: row.id, username: row.username, email: row.email, tipo: row.role });
+const publicUser = row => ({
+  id: row.id,
+  username: row.username,
+  email: row.email,
+  tipo: row.role
+});
 module.exports = { hashPassword, verifyPassword, hashToken, publicUser };

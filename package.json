@@ -1,5 +1,5 @@
 {
-  "name": "react-proyecto-papeleria",
+  "name": "papeleria-karen",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -18,12 +18,17 @@
     "test:api": "npm test -w backend",
     "lint": "eslint .",
     "admin:create": "npm run admin:create -w backend --",
-    "password:token": "npm run password:token -w backend --"
+    "password:token": "npm run password:token -w backend --",
+    "db:backup": "npm run db:backup -w backend --",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm test && npm run test:api && npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.15.0"
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
   }
 }
