@@ -1,0 +1,16 @@
+# Producción en un solo servidor: `docker compose up -d --build`.
+# Coloca delante un proxy con HTTPS (Caddy, Nginx o el del proveedor) apuntando al puerto 3001.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:?Define APP_ORIGIN=https://tu-dominio.com en .env}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    ports:
+      - '127.0.0.1:${PORT:-3001}:3001'
+    volumes:
+      - papeleria-data:/data
+
+volumes:
+  papeleria-data:

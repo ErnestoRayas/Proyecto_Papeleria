@@ -49,12 +49,20 @@ test('la migración añade versiones sin reemplazar productos, cuentas ni pedido
     assert.equal(product.stock, 7);
     assert.equal(product.price_cents, 1234);
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM products').get().count, 1);
-    assert.equal(db.prepare('SELECT password_hash FROM users').get().password_hash, 'existing-hash');
+    assert.equal(
+      db.prepare('SELECT password_hash FROM users').get().password_hash,
+      'existing-hash'
+    );
     assert.equal(db.prepare('SELECT id FROM orders').get().id, 'existing-order');
     assert.equal(db.prepare('SELECT quantity FROM order_items').get().quantity, 1);
     db.prepare('UPDATE products SET version = 4').run();
-  } finally { db.close(); }
+  } finally {
+    db.close();
+  }
   const reopened = openDatabase(filename);
-  try { assert.equal(reopened.prepare('SELECT version FROM products').get().version, 4); }
-  finally { reopened.close(); }
+  try {
+    assert.equal(reopened.prepare('SELECT version FROM products').get().version, 4);
+  } finally {
+    reopened.close();
+  }
 });

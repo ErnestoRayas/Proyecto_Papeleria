@@ -3,7 +3,9 @@ const { mkdirSync } = require('node:fs');
 const { dirname, join } = require('node:path');
 const products = require('../../../shared/data/products.json');
 
-function openDatabase(filename = process.env.DB_PATH || join(__dirname, '..', '..', 'data', 'papeleria.sqlite')) {
+function openDatabase(
+  filename = process.env.DB_PATH || join(__dirname, '..', '..', 'data', 'papeleria.sqlite')
+) {
   if (filename !== ':memory:') mkdirSync(dirname(filename), { recursive: true });
   const db = new DatabaseSync(filename);
   db.exec(`
@@ -47,21 +49,45 @@ function openDatabase(filename = process.env.DB_PATH || join(__dirname, '..', '.
   // Upgrade existing installations without replacing their products or orders.
   db.exec('BEGIN IMMEDIATE');
   try {
-    if (!db.prepare('PRAGMA table_info(products)').all().some(column => column.name === 'version')) {
-      db.exec('ALTER TABLE products ADD COLUMN version INTEGER NOT NULL DEFAULT 1 CHECK(version > 0)');
+    if (
+      !db
+        .prepare('PRAGMA table_info(products)')
+        .all()
+        .some(column => column.name === 'version')
+    ) {
+      db.exec(
+        'ALTER TABLE products ADD COLUMN version INTEGER NOT NULL DEFAULT 1 CHECK(version > 0)'
+      );
     }
     db.exec('COMMIT');
-  } catch (error) { db.exec('ROLLBACK'); throw error; }
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
   // Seed only a new database: removing the last product must never recreate the catalog.
   db.exec('CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
   if (!db.prepare("SELECT key FROM metadata WHERE key = 'seeded'").get()) {
-    const insert = db.prepare('INSERT INTO products (id, name, price_cents, stock, category, description, image) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    const insert = db.prepare(
+      'INSERT INTO products (id, name, price_cents, stock, category, description, image) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    );
     db.exec('BEGIN IMMEDIATE');
     try {
-      for (const p of products) insert.run(p.id, p.name, Math.round(p.price * 100), p.stock, p.category, p.description, p.image);
+      for (const p of products)
+        insert.run(
+          p.id,
+          p.name,
+          Math.round(p.price * 100),
+          p.stock,
+          p.category,
+          p.description,
+          p.image
+        );
       db.prepare('INSERT INTO metadata VALUES (?, ?)').run('seeded', '1');
       db.exec('COMMIT');
-    } catch (error) { db.exec('ROLLBACK'); throw error; }
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
   }
   return db;
 }
